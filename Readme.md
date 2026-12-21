@@ -1,83 +1,215 @@
-#  Image Caption Generation
+# Image Caption Generation Using ResNet18 and LSTM
 
-A neural image captioning system that generates natural language descriptions of images using encoder-decoder architectures with attention mechanisms.
+A deep learning-based image captioning system that generates
+natural language descriptions of images using a pretrained
+ResNet18 encoder and an LSTM decoder implemented in PyTorch.
 
----
+## Project Overview
 
-##  Project Overview
+Image captioning is a multimodal learning task that combines
+computer vision and natural language processing to generate
+textual descriptions of visual content.
 
-This repository implements an image captioning model based on:
+This project implements an encoder-decoder architecture trained
+on the Flickr8k dataset. The encoder extracts visual features
+from images, while the decoder generates captions sequentially.
 
-- **Encoder**: Pre-trained CNN (e.g., VGG16, InceptionV3, or ResNet) to extract visual features.
-- **Decoder**: LSTM (with optional attention) that generates captions word-by-word.
-- **Training Data**: Flickr8k dataset (or similar), where each image has multiple associated captions.
-- **Attention Mechanism**: Improves performance by focusing on relevant image regions during word generation.
+## Key Features
 
----
+- Pretrained ResNet18 for visual feature extraction.
+- LSTM-based caption generation.
+- Custom vocabulary construction.
+- Caption tokenization using NLTK.
+- Variable-length sequence padding.
+- Packed sequence processing.
+- GPU-accelerated training with CUDA when available.
+- Model checkpoint saving and loading.
+- Greedy decoding for caption generation.
+- Image and generated caption visualization.
 
-##  Features
+## System Architecture
 
-- Extract image features via pre-trained CNN
-- Text preprocessing and tokenization
-- Attention-enabled caption generation
-- Support for greedy and beam search decoding
-- Evaluation with BLEU scores and other metrics
-- (Optional) GUI or notebook interface for demonstration
+```mermaid
+flowchart TD
+    A[Input Image] --> B[Image Preprocessing]
+    B --> C[Pretrained ResNet18]
+    C --> D[Visual Feature Extraction]
+    D --> E[Linear Feature Projection]
+    E --> F[LSTM Decoder]
+    F --> G[Word Prediction]
+    G --> H[Generated Caption]
+```
 
----
+## Dataset
 
-##  Tech Stack & Dependencies
+The model uses the Flickr8k dataset, which contains approximately
+8,000 images with five human-annotated captions per image.
 
-- **Python** 3.7+
-- **Deep Learning**: TensorFlow/Keras or PyTorch
-- **Data Handling**: `numpy`, `pandas`, `pickle`
-- **Image Tools**: `Pillow`, `opencv-python`
-- **Evaluation**: `nltk` (BLEU), `scikit-learn`
-- *(Optional GUI)*: `tkinter` or `streamlit`
-- See `requirements.txt` for exact versions
+The training notebook uses the dataset's predefined training
+image list.
 
----
+### Data Preprocessing
 
-##  Setup Guide
+- RGB image conversion.
+- Image resizing to 224 x 224 pixels.
+- Image tensor normalization.
+- Lowercase caption conversion.
+- NLTK-based word tokenization.
+- Vocabulary construction using a minimum frequency of five.
+- Sequence truncation and padding.
+- Special tokens for sequence boundaries and unknown words.
 
+## Model Architecture
 
-1. Clone the repository: ```bash
-git clone https://github.com/sobiamaqbool/Image-Caption-Generation.git
-cd Image-Caption-Generation
+### Encoder
 
-2. Install dependencies:
-pip install -r requirements.txt
+A pretrained ResNet18 network extracts visual features from
+input images.
 
-3. Prepare the dataset:
-Download Flickr8k (images + captions.txt)
-Organize as:
-Flickr8k/
-  Images/
-  captions.txt
-4. Preprocess captions & build tokenizer:
-python preprocess_captions.py \
-  --captions captions.txt \
-  --output_dir data/
-5. Extract image features:
-python extract_features.py \
-  --image_dir Flickr8k/Images \
-  --model vgg16 \
-  --output features.pkl
-6. Train the captioning model:
-python train.py \
-  --features data/features.pkl \
-  --captions data/captions.pkl \
-  --epochs 20 \
-  --model_out models/cap_model.h5
-7. Generate captions:
-From images in a folder:
-python generate.py \
-  --model models/cap_model.h5 \
-  --image_dir test_images/
-## Evaluation
-After training, run:
-python evaluate.py \
-  --model models/cap_model.h5 \
-  --test_features data/test_features.pkl \
-  --test_captions data/test_captions.pkl
-Outputs BLEU-1 to BLEU-4 scores and sample caption comparisons.
+The original classification layer is replaced by a trainable
+linear projection that maps visual features into a
+256-dimensional embedding space.
+
+### Decoder
+
+The decoder consists of:
+
+- Word embedding layer.
+- LSTM recurrent neural network.
+- Image-conditioned hidden and cell states.
+- Fully connected vocabulary prediction layer.
+
+Captions are generated autoregressively using greedy decoding.
+
+## Training Configuration
+
+| Parameter | Value |
+|-----------|-------|
+| Framework | PyTorch |
+| Encoder | ResNet18 |
+| Decoder | LSTM |
+| Image size | 224 x 224 |
+| Embedding size | 256 |
+| Hidden size | 512 |
+| Maximum training sequence length | 20 |
+| Batch size | 32 |
+| Epochs | 20 |
+| Optimizer | Adam |
+| Learning rate | 0.001 |
+| Loss function | Cross-entropy |
+
+## Training Results
+
+The original training run completed 20 epochs.
+
+| Epoch | Training Loss |
+|------:|--------------:|
+| 1 | 3.3817 |
+| 5 | 2.1231 |
+| 10 | 1.4993 |
+| 15 | 1.1360 |
+| 20 | 0.9313 |
+
+The training loss decreased by approximately 72.5% during
+optimization.
+
+These results represent training loss rather than independent
+test-set captioning performance.
+
+## Technology Stack
+
+| Technology | Purpose |
+|------------|---------|
+| Python | Core programming language |
+| PyTorch | Model development and training |
+| Torchvision | ResNet18 and image transformations |
+| NLTK | Caption tokenization |
+| NumPy | Numerical operations |
+| Pillow | Image processing |
+| Matplotlib | Visualization |
+| tqdm | Training progress monitoring |
+| Google Colab | Development environment |
+
+## Repository Structure
+
+```text
+image-captioning-resnet-lstm/
+├── Main.ipynb
+└── Readme.md
+```
+
+- Main.ipynb: Complete notebook containing data preprocessing,
+  model architecture, training, checkpoint loading and
+  caption generation.
+- Readme.md: Project documentation.
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/sobiamaqbool/image-captioning-resnet-lstm.git
+cd image-captioning-resnet-lstm
+```
+
+Install dependencies:
+
+```bash
+pip install torch torchvision nltk numpy pillow matplotlib tqdm jupyter
+```
+
+## Dataset Preparation
+
+Download the Flickr8k image and caption dataset.
+
+Update the following variables in the notebook according to
+your dataset location:
+
+- IMAGE_DIR
+- CAPTION_FILE
+- TRAIN_IMAGES_FILE
+
+## Usage
+
+Open Main.ipynb using Google Colab or Jupyter Notebook.
+
+For local execution, remove the Google Drive mounting cell
+and replace the Colab-specific file paths.
+
+Run the notebook cells to:
+
+1. Prepare the vocabulary and dataset.
+2. Initialize the encoder and decoder.
+3. Train the captioning model.
+4. Save the trained model as caption.pth.
+5. Load the trained checkpoint.
+6. Generate a caption for an input image.
+7. Display the image with its generated caption.
+
+## Limitations
+
+- The current architecture uses global image features.
+- No explicit visual attention mechanism is implemented.
+- Greedy decoding may produce repetitive or generic captions.
+- Independent validation and test metrics are not reported.
+- The trained model checkpoint is not included in the repository.
+
+## Future Improvements
+
+- Attention-based caption generation.
+- Beam search decoding.
+- BLEU, METEOR and CIDEr evaluation.
+- Validation loss monitoring and early stopping.
+- Transformer-based captioning architectures.
+- Interactive image captioning interface.
+- Improved reproducibility and modular code organization.
+
+## Learning Outcomes
+
+- Multimodal deep learning.
+- Transfer learning using pretrained CNNs.
+- Recurrent neural networks and sequence modeling.
+- Vocabulary construction and text preprocessing.
+- Encoder-decoder architectures.
+- Autoregressive text generation.
+- PyTorch model training and inference.
